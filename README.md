@@ -4,29 +4,33 @@ This repository was created to reproduce and investigate a strange system behavi
 It shows how to trigger a CAPI2 "Retrieve Object from Network" (Event ID 52 and the following 53)
 log on Windows.
 
-## A Strange Behavior of Our System
+## A Brief Description of the System
 
-When our team deployed a server/client system to a new production enviornment,
+It is a client/server system deployed in an on-premises environment. The client runs on Windows and
+accesses the server via HTTPS. The server is a third-party product with self-signed certificate.
+Internet access from the environment is blocked.
+
+## A Strange Behavior of the System
+
+When the system was deployed to a new production enviornment,
 we observed a strange behavior: the HTTPS request sent from the client to the server often timeout,
 even the two machines are in the same LAN and the PING replies in 1ms.
 
 ### A Brief Explanation of the Reason
 
-## The Environment This Repository Ran On
-
-It is also the environment of my personal Windows computer:
+## The Running Environment of This Repository
 
 - Windows 11 Pro 26H2
 - PowerShell 5.1
 - .NET 10.0, except that [Client48](Client48/) targets .NET Framework 4.8
 
-The Windows version was checked with the following PowerShell command:
+The Windows version can be checked with the following PowerShell command:
 
 ```PowerShell
 Get-ComputerInfo | Select-Object OsName, OSDisplayVersion, OsHardwareAbstractionLayer
 ```
 
-The PowerShell version was checked with the following PowerShell command:
+The PowerShell version can be checked with the following PowerShell command:
 
 ```PowerShell
 $PSVersionTable
