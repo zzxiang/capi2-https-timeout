@@ -78,9 +78,34 @@ Try to open any website (such as `ping github.com`) to confirm that the Internet
 
 ### Remove the Registry
 
-Run *[Remove-Registry.ps1](./Remove-Registry.ps1) **as administrator**.
+Run *[Remove-Registry.ps1](./Remove-Registry.ps1)* **as administrator**. The script prints the following messages.
+
+```plain
+Removed registry value: HKLM:\SOFTWARE\Microsoft\SystemCertificates\AuthRoot\AutoUpdate\EncodedCtl
+Removed registry value: HKLM:\SOFTWARE\Microsoft\SystemCertificates\AuthRoot\AutoUpdate\LastSyncTime
+```
 
 ### Launch the Client Again
+
+The .NET 10 client and the .NET Framework 4.8 client behave differently here.
+
+The .NET 10 client timeouts after 5 seconds.
+
+```powershell
+
+PS > .\Launch-Client.ps1Client sending request at 2026-11-28T22:17:06.6361344+09:00
+Client received exception at 2026-11-28T22:17:11.6584373+09:00: TaskCanceledException: The request was canceled due to the configured HttpClient.Timeout of 5 seconds elapsing.
+Client elapsed time: 5023.06 ms
+```
+
+The .NET Framework 4.8 client timeouts after more than 10 seconds.
+
+```powershell
+PS > .\Launch-Client48.ps1
+Client sending request at 2026-11-28T22:18:07.9959329+09:00
+Client received exception at 2026-11-28T22:18:19.3164587+09:00: TaskCanceledException: A task was canceled.
+Client elapsed time: 11319.91 ms
+```
 
 ### Cleanup
 
@@ -89,6 +114,8 @@ Run *[Remove-Firewall-Rule.ps1](./Remove-Firewall-Rule.ps1)* **as administrator*
 Machine restart may be needed to make the Internet access really recover.
 
 ## The Group Policy related to Certificate Retrieval
+
+The Windows behavior can be configured with group policy.
 
 ### Turn off Automatic Root Certificates Update
 
@@ -121,10 +148,7 @@ Certificate Path Validation Settings →
 Network Retrieval
 ```
 
-This is a checkbox rather than a standalone On/Off policy.
-Select Define these policy settings,
-then clear Allow issuer certificate (AIA) retrieval during path validation
-to prevent downloading missing intermediate certificates through AIA.
+This is a checkbox rather than a standalone On/Off policy. Select *Define these policy settings*, then clear Allow issuer certificate* to prevent downloading missing intermediate certificates through AIA.
 
 ## Another Strange Behavior: the Actual Timeout Duration is Longer Than We Set
 
