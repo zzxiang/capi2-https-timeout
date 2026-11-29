@@ -89,16 +89,16 @@ Removed registry value: HKLM:\SOFTWARE\Microsoft\SystemCertificates\AuthRoot\Aut
 
 The .NET 10 client and the .NET Framework 4.8 client behave differently here.
 
-The .NET 10 client timeouts after 5 seconds.
+The .NET 10 client timeouts after 5 seconds because the timeout of HTTP requests is set to 5 seconds in the client source code.
 
 ```powershell
-
-PS > .\Launch-Client.ps1Client sending request at 2026-11-28T22:17:06.6361344+09:00
+PS > .\Launch-Client.ps1
+Client sending request at 2026-11-28T22:17:06.6361344+09:00
 Client received exception at 2026-11-28T22:17:11.6584373+09:00: TaskCanceledException: The request was canceled due to the configured HttpClient.Timeout of 5 seconds elapsing.
 Client elapsed time: 5023.06 ms
 ```
 
-The .NET Framework 4.8 client timeouts after more than 10 seconds.
+On the other hand, the .NET Framework 4.8 client timeouts after more than 10 seconds even if the timeout of HTTP requests is explicitly set to 5 seconds in the client source code.
 
 ```powershell
 PS > .\Launch-Client48.ps1
@@ -107,19 +107,21 @@ Client received exception at 2026-11-28T22:18:19.3164587+09:00: TaskCanceledExce
 Client elapsed time: 11319.91 ms
 ```
 
+The 10+ seconds is the timeout of Windows retrieving certificates from Internet. It is prioritized over the timeout set by the application code in .NET Framework 4.8.
+
 ### Cleanup
 
 Run *[Remove-Firewall-Rule.ps1](./Remove-Firewall-Rule.ps1)* **as administrator**.
 
 Machine restart may be needed to make the Internet access really recover.
 
-## The Group Policy related to Certificate Retrieval
+## Configuring the Windows Behavior of Certificate Retrieval
 
-The Windows behavior can be configured with group policy.
+The Windows behavior of accessing Internet to retrieve the latest certificates can be configured with Group Policy.
 
-### Turn off Automatic Root Certificates Update
+### Turning off the Behavior
 
-Group Policy path
+Find the following Group Policy path:
 
 ```plain
 Computer Configuration →
@@ -129,13 +131,17 @@ Internet Communication Management →
 Internet Communication Settings
 ```
 
-Policy: Turn off Automatic Root Certificates Update
+Then find the policy of *Turn off Automatic Root Certificates Update*.
 
-Set to Enabled to disable automatic root-certificate updates.
-This stops that particular update mechanism,
-but does not disable all chain-building network retrieval.
+Set it to *Enabled* to disable automatic root-certificate updates. This stops that particular update mechanism, but does not disable all chain-building network retrieval.
 
-### Allow issuer certificate (AIA) retrieval during path validation
+With this policy enabled, the client won’t timeout.
+
+### Setting the Timeout
+
+TODO
+
+Allow issuer certificate (AIA) retrieval during path validation
 
 Group Policy path
 
@@ -148,13 +154,10 @@ Certificate Path Validation Settings →
 Network Retrieval
 ```
 
-This is a checkbox rather than a standalone On/Off policy. Select *Define these policy settings*, then clear Allow issuer certificate* to prevent downloading missing intermediate certificates through AIA.
+This is a checkbox rather than a standalone On/Off policy. Select *Define these policy settings*, then clear *Allow issuer certificate* to prevent downloading missing intermediate certificates through AIA.
 
-## Another Strange Behavior: the Actual Timeout Duration is Longer Than We Set
+## Tracing the Client Network Behavior
 
-It was because our client targeted .NET Framework 4.8. In this repository,
-I created another client targeting .NET Framework 4.8 to reproduce this behavior,
-and enabled network tracing for the client to invesitgate the behavior.
+We can investigate the Windows behavior with Event Viewer. Enable the CAPI2 event log in the Event Viewer.
 
-The .NET Framework 4.8 client enables verbose network tracing.
-It writes its network trace to `network.log` in the same directory of `Client48.exe`.
+The .NET Framework 4.8 client enabled verbose network tracing so that we can investigate the client network behavior more deeply. It writes its network trace to `network.log` in the same directory of `Client48.exe`.
