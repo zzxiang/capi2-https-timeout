@@ -2,11 +2,9 @@
 
 Reproduce an HTTPS timeout caused by a quiet Windows behavior, and watch it happen in the CAPI2 event log.
 
-<!-- Add a link to the companion Medium article here after it is published. -->
-
 ## Overview
 
-This repository reproduces a puzzling problem: HTTPS requests from a Windows client to a server time out, even though the two machines are on the same LAN (or the same machine) and a ping takes 1 ms.
+This repository reproduces a puzzling problem: HTTPS requests from a Windows client to a server time out, even though the two programs are on the same LAN (or even the same machine) and a ping only takes 1 ms.
 
 It demonstrates two things:
 
@@ -48,7 +46,7 @@ The original system is a client/server product deployed on-premises. The client 
 
 ### The symptom
 
-When the system was deployed to a new production environment, HTTPS requests from the client to the server often timed out, even though the two machines were on the same LAN and ping replies took 1 ms.
+When the system was deployed to a new production environment, HTTPS requests from the client to the server often timed out, even though the two machines were on the same LAN and ping replies only took 1 ms.
 
 ### The cause
 
@@ -133,7 +131,7 @@ To check the rule:
 
 1. Press `Windows Key + R`, type `wf.msc`, and press **Enter** to open Windows Defender Firewall with Advanced Security.
 2. Click **Outbound Rules** in the left-hand column.
-3. Find the rule named "CAPI2 Event52 Demo".
+3. Find the rule named "CAPI2 HTTPS Timeout - Block Outbound".
 
 Then try to reach any website, for example `ping github.com`, to confirm that Internet access is blocked.
 
@@ -217,7 +215,7 @@ Both clients accept any server certificate: the certificate validation callback 
 
 The .NET Framework 4.8 client enables verbose network tracing (see [App.config](Client48/App.config)) and writes it to `network.log` in the same directory as `Client48.exe`, so you can see where the time goes.
 
-We have not found official documentation that explains why the application-level timeout is not honored on .NET Framework 4.8 here. One plausible explanation, which is a hypothesis and has not been verified, is that building the certificate chain is a synchronous native call that the timeout cannot interrupt, so the timeout can only take effect after the call returns. A [discussion in the .NET runtime repository](https://github.com/dotnet/runtime/issues/35839) describes a related limitation for .NET Core: building a certificate chain cannot be canceled with a cancellation token.
+I have not found official documentation that explains why the application-level timeout is not honored on .NET Framework 4.8 here. One plausible explanation, which is a hypothesis and has not been verified, is that building the certificate chain is a synchronous native call that the timeout cannot interrupt, so the timeout can only take effect after the call returns. A [discussion in the .NET runtime repository](https://github.com/dotnet/runtime/issues/35839) describes a similar limitation for .NET Core: building a certificate chain cannot be canceled with a cancellation token.
 
 ## Configure the Windows behavior
 
