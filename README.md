@@ -196,11 +196,11 @@ In Event Viewer, open the CAPI2 log and look for Event ID 52 ("Retrieve Object f
 
 You can also trigger the same network retrieval without running a client, by verifying a certificate with `certutil`.
 
-1. Run [Generate-Certificate.ps1](Generate-Certificate.ps1). It creates a self-signed certificate and exports it as `CAPI2 Event52 Demo.crt` and `CAPI2 Event52 Demo.pfx`.
+1. Run [Generate-Certificate.ps1](Generate-Certificate.ps1). It creates a self-signed certificate and exports it as `capi2-https-timeout.crt` and `capi2-https-timeout.pfx`.
 2. With Steps 4 and 5 applied, run [Verify-Certificate.ps1](Verify-Certificate.ps1) **as administrator**. The script turns on the CAPI2 log, verifies the `.crt` file with `certutil -verify`, and then prints the events with ID 20, 52 and 53 recorded in the last 20 seconds. Event ID 20 marks the completion of retrieving a third-party root certificate from the network. When the script ends, it restores the log to its previous setting, so Step 6 is not needed for it.
 
 > [!NOTE]
-> The exported `.pfx` file uses the fixed password `password123`. It is for this demo only. Delete the exported files when you are done.
+> The exported `.pfx` file uses the fixed password `password123`. It is for demo purpuse only. Delete the exported files when you are done.
 
 ## Understanding the results
 

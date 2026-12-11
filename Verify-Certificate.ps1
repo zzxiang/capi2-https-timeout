@@ -16,7 +16,7 @@ try {
     }
 
     # This is the only command that actually performs the verification.
-    certutil -verify "CAPI2 Event52 Demo.crt"
+    certutil -verify "capi2-https-timeout.crt"
 
     # Show relevant events recorded during the 20 seconds immediately before this query.
     $startTime = (Get-Date).AddSeconds(-20)

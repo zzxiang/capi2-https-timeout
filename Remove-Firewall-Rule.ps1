@@ -1,2 +1,2 @@
 # Need Administrator privilige
-netsh advfirewall firewall delete rule name="CAPI2 Event52 Demo"
+netsh advfirewall firewall delete rule name="CAPI2 HTTPS Timeout - Block Outbound"
