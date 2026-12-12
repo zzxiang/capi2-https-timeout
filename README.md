@@ -131,7 +131,7 @@ To check the rule:
 
 1. Press `Windows Key + R`, type `wf.msc`, and press **Enter** to open Windows Defender Firewall with Advanced Security.
 2. Click **Outbound Rules** in the left-hand column.
-3. Find the rule named "CAPI2 HTTPS Timeout - Block Outbound".
+3. Find the rule named "Zhixiang.CAPI2-HTTPS-Timeout".
 
 Then try to reach any website, for example `ping github.com`, to confirm that Internet access is blocked.
 
@@ -196,7 +196,7 @@ In Event Viewer, open the CAPI2 log and look for Event ID 52 ("Retrieve Object f
 
 You can also trigger the same network retrieval without running a client, by verifying a certificate with `certutil`.
 
-1. Run [Generate-Certificate.ps1](Generate-Certificate.ps1). It creates a self-signed certificate and exports it as `capi2-https-timeout.crt` and `capi2-https-timeout.pfx`.
+1. Run [Generate-Certificate.ps1](Generate-Certificate.ps1). It creates a self-signed certificate and exports it as `Zhixiang.CAPI2-HTTPS-Timeout.crt` and `Zhixiang.CAPI2-HTTPS-Timeout.pfx`.
 2. With Steps 4 and 5 applied, run [Verify-Certificate.ps1](Verify-Certificate.ps1) **as administrator**. The script turns on the CAPI2 log, verifies the `.crt` file with `certutil -verify`, and then prints the events with ID 20, 52 and 53 recorded in the last 20 seconds. Event ID 20 marks the completion of retrieving a third-party root certificate from the network. When the script ends, it restores the log to its previous setting, so Step 6 is not needed for it.
 
 > [!NOTE]

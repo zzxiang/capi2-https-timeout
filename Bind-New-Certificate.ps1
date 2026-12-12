@@ -1,6 +1,6 @@
 # Create a self-signed certificate (for testing/local development)
 # Need to run PowerShell as Administrator
-$cert = New-SelfSignedCertificate -DnsName "localhost.CAPI2.Event52.Demo"
+$cert = New-SelfSignedCertificate -DnsName "Zhixiang.CAPI2-HTTPS-Timeout"
 $thumbprint = $cert.Thumbprint
 Write-Host "Created a self-signed certificate"
 
